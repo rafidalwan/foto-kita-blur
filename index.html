@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foto Kita Blur - ✌️ Efek Buram Estetik</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,600;0,800;1,400&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- MediaPipe CDNs -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background glowing orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="app-header">
+            <h1 class="logo-text">Foto Kita <span>Blur</span></h1>
+            <p class="tagline">Tunjukkan pose peace (✌️) untuk membuat kenangan kita menjadi buram estetik.</p>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="workspace-grid">
+            <!-- Left Panel: Camera Viewport -->
+            <section class="camera-card glass-panel">
+                <div class="camera-viewport-container">
+                    <!-- Hidden HTML5 Video for streaming -->
+                    <video id="webcam-video" autoplay playsinline muted></video>
+                    
+                    <!-- Output canvas for display and overlays -->
+                    <canvas id="output-canvas"></canvas>
+                    
+                    <!-- Blur Indicator overlay -->
+                    <div id="blur-status-badge" class="status-badge hidden">
+                        <i class="fa-solid fa-ghost fa-bounce"></i> <span>FOTO KITA BLUR</span>
+                    </div>
+
+                    <!-- Setup state cover -->
+                    <div id="camera-prompt-overlay" class="viewport-overlay">
+                        <div class="overlay-content">
+                            <div class="camera-icon-wrapper">
+                                <i class="fa-solid fa-camera-retro"></i>
+                            </div>
+                            <h3>Siap Membuat Kenangan?</h3>
+                            <p>Izinkan akses kamera dan putar musik untuk memulai perjalanan estetika kita.</p>
+                            <button id="start-camera-btn" class="btn btn-primary">
+                                <i class="fa-solid fa-power-off"></i> Hidupkan Kamera
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Loading Screen -->
+                    <div id="loading-overlay" class="viewport-overlay hidden">
+                        <div class="overlay-content">
+                            <div class="spinner"></div>
+                            <h3>Menyiapkan Deteksi Tangan...</h3>
+                            <p>Mengunduh modul kecerdasan buatan MediaPipe...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Camera HUD Buttons -->
+                <div class="camera-controls-row">
+                    <button id="capture-btn" class="btn btn-capture" disabled title="Ambil Foto (Spacebar)">
+                        <i class="fa-solid fa-camera"></i>
+                    </button>
+                    <button id="flip-btn" class="btn btn-secondary-circle" title="Mirror Kamera">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                    </button>
+                    <button id="toggle-skeleton-btn" class="btn btn-secondary-circle active" title="Tampilkan Landmark Tangan">
+                        <i class="fa-solid fa-hand-dots"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Panel: Music & Settings -->
+            <section class="control-sidebar">
+                <!-- Music Player Card -->
+                <div class="music-card glass-panel">
+                    <div class="vinyl-container">
+                        <div id="vinyl-disc" class="vinyl">
+                            <div class="vinyl-label"></div>
+                        </div>
+                    </div>
+                    <div class="song-info">
+                        <h3 class="song-title">Foto Kita Blur</h3>
+                        <p class="song-artist">Sal Priadi</p>
+                    </div>
+                    
+                    <audio id="bg-music" src="music.mp3" loop></audio>
+                    
+                    <div class="music-controls">
+                        <button id="music-play-btn" class="btn btn-secondary-circle" disabled title="Putar/Jeda Musik">
+                            <i class="fa-solid fa-play"></i>
+                        </button>
+                        <div class="volume-slider-container">
+                            <i class="fa-solid fa-volume-low"></i>
+                            <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.7">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Adjustments Card -->
+                <div class="settings-card glass-panel">
+                    <h3><i class="fa-solid fa-sliders"></i> Pengaturan Efek</h3>
+                    
+                    <div class="setting-item">
+                        <div class="setting-header">
+                            <label for="blur-slider">Tingkat Keburaman (Blur px)</label>
+                            <span id="blur-val">40px</span>
+                        </div>
+                        <input type="range" id="blur-slider" min="10" max="100" step="5" value="40">
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-header">
+                            <label for="detection-slider">Sensitivitas Deteksi (Conf)</label>
+                            <span id="detection-val">0.5</span>
+                        </div>
+                        <input type="range" id="detection-slider" min="0.3" max="0.9" step="0.05" value="0.5">
+                    </div>
+                </div>
+
+                <!-- Snapshot History Card -->
+                <div class="gallery-card glass-panel">
+                    <h3><i class="fa-solid fa-images"></i> Galeri Foto</h3>
+                    <div id="gallery-placeholder" class="gallery-placeholder">
+                        <i class="fa-regular fa-image"></i>
+                        <p>Foto yang kamu ambil akan muncul di sini</p>
+                    </div>
+                    <div id="gallery-grid" class="gallery-grid hidden"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Custom JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
